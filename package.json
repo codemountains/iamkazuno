@@ -42,7 +42,7 @@
     "pagefind": "1.6.0",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.73.0",
