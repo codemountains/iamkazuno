@@ -21,10 +21,10 @@
   },
   "dependencies": {
     "@astrojs/rss": "4.0.19",
-    "@astrojs/sitemap": "3.7.5",
+    "@astrojs/sitemap": "3.7.6",
     "@fontsource-variable/dm-sans": "5.3.0",
     "@fontsource/dm-mono": "5.3.0",
-    "astro": "7.4.8",
+    "astro": "7.4.13",
     "microcms-js-sdk": "3.6.0",
     "sanitize-html": "2.18.2"
   },
