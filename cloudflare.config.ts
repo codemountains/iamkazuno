@@ -10,6 +10,7 @@ export default defineConfig({
     name: 'iamkazuno',
     compatibilityDate: '2026-12-01',
     workersDev: false,
+    assets: { notFoundHandling: '404-page' },
     ...(domain ? { domains: [domain] } : {}),
   },
 });

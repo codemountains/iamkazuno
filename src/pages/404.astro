@@ -1,0 +1,53 @@
+---
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import Compass from '@lucide/astro/icons/compass';
+import Site from '../layouts/Site.astro';
+---
+
+<Site page="404 – Page not found" description="The requested page could not be found.">
+  <section>
+    <div class="code" aria-hidden="true">
+      4<Compass size="0.8em" stroke-width={1.6} />4
+    </div>
+    <h1>Page not found</h1>
+    <a href="/"><ArrowLeft size="1em" aria-hidden="true" /> Back home</a>
+  </section>
+</Site>
+
+<style>
+  section {
+    margin-block: clamp(3rem, 12vh, 8rem);
+    text-align: center;
+  }
+
+  .code {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(6rem, 30vw, 10rem);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .code :global(svg), a {
+    color: var(--accent);
+  }
+
+  h1 {
+    margin-block: 1rem;
+    font-size: clamp(1.75rem, 6vw, 2.25rem);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+    font-weight: 700;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+</style>

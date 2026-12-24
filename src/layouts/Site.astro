@@ -6,7 +6,7 @@ import Sun from '@lucide/astro/icons/sun';
 const menu = ['About', 'Works'] as const;
 
 interface Props {
-  page?: (typeof menu)[number];
+  page?: (typeof menu)[number] | '404 – Page not found';
   description: string;
 }
 
