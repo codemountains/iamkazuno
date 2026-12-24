@@ -68,6 +68,11 @@ Before the first push, add these [GitHub Actions repository secrets](https://git
 | `CLOUDFLARE_API_TOKEN` | A [Cloudflare CI token](https://developers.cloudflare.com/cf/ci/) with Workers Scripts edit access scoped to that account. |
 | `MICROCMS_SERVICE_DOMAIN` | The service subdomain described above. |
 | `MICROCMS_API_KEY` | The read-only API key described above. |
+| `CLOUDFLARE_CUSTOM_DOMAIN` | Optional. One hostname in an active Cloudflare zone, such as `example.com`, without a scheme or path. |
+
+After adding or updating the custom domain secret, run **Deploy to Cloudflare Workers** on
+`main` to apply it. The deployment keeps the existing `workers.dev` address enabled.
+The hostname becomes public when Cloudflare provisions DNS and TLS.
 
 The workflow requires both microCMS secrets to prevent publishing the preview snapshot.
 After publishing content in microCMS, open **Actions → Deploy to Cloudflare Workers → Run workflow**
