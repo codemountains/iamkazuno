@@ -45,4 +45,5 @@ jobs:
         run: |
           : "${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_ACCOUNT_ID}"
           : "${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_API_TOKEN}"
+          : "${CLOUDFLARE_CUSTOM_DOMAIN:?Missing CLOUDFLARE_CUSTOM_DOMAIN}"
           npx cf deploy dist

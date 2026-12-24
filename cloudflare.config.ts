@@ -9,7 +9,7 @@ export default defineConfig({
   worker: {
     name: 'iamkazuno',
     compatibilityDate: '2026-12-01',
-    workersDev: true,
+    workersDev: false,
     ...(domain ? { domains: [domain] } : {}),
   },
 });
