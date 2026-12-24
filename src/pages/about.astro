@@ -1,0 +1,44 @@
+---
+import Site from '../layouts/Site.astro';
+import Portrait from '../components/Portrait.astro';
+import ProfileRole from '../components/ProfileRole.astro';
+import RichText from '../components/RichText.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { getAbout } from '../lib/microcms';
+
+const { bio } = await getAbout();
+---
+
+<Site page="About" description="Meet Kazuno Fukuda (@codemountains), a software engineer who loves hiking and skiing.">
+  <article class="page-panel">
+    <Portrait />
+    <h1>Kazuno Fukuda</h1>
+    <p><ProfileRole /></p>
+    <RichText value={bio} />
+    <SocialLinks />
+  </article>
+</Site>
+
+<style>
+  article {
+    text-align: center;
+  }
+
+  h1 {
+    margin-top: 1.5rem;
+    font-size: clamp(1.75rem, 8vw, 2.75rem);
+    line-height: 1.25;
+    font-weight: 700;
+  }
+
+  article > p {
+    margin-block: 0.5rem 2rem;
+  }
+
+  article :global(.rich-text) {
+    margin-bottom: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+    text-align: start;
+  }
+</style>

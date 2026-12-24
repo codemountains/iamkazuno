@@ -1,0 +1,37 @@
+<figure>
+  <svg viewBox="0 0 220 104" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle class="sun" cx="87" cy="26" r="12" />
+    <path class="moon" d="M87 14a13 13 0 1 0 13 19 15 15 0 0 1-13-19Z" />
+    <path d="M22 92 63 48q3-3 6 0l27 29M83 92l54-64q3-4 6 0l55 64" />
+    <path d="m119 49 12 3 9-8 11 9 10-4M10 92h200" />
+  </svg>
+  <figcaption>No projects to show yet.</figcaption>
+</figure>
+
+<style>
+  figure {
+    margin: clamp(3rem, 10vh, 7rem) auto;
+    text-align: center;
+    color: var(--subtle);
+    font-size: clamp(1.125rem, 4.5vw, 1.25rem);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  svg {
+    display: block;
+    width: min(52%, 13rem);
+    margin: 0 auto 1.5rem;
+    color: var(--muted);
+  }
+
+  .moon, .sun {
+    stroke: var(--accent);
+  }
+
+  :global(.light) .moon,
+  :global(html:not(.light)) .sun {
+    display: none;
+  }
+</style>

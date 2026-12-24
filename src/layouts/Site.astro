@@ -1,0 +1,242 @@
+---
+import '@fontsource-variable/nunito';
+import MoonStar from '@lucide/astro/icons/moon-star';
+import Sun from '@lucide/astro/icons/sun';
+
+const menu = ['About', 'Works'] as const;
+
+interface Props {
+  page?: (typeof menu)[number];
+  description: string;
+}
+
+const { page, description } = Astro.props;
+const title = page ? `${page} | @codemountains` : '@codemountains — Software Engineer';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.classList.add('light');
+        }
+      } catch {
+        // Storage can be unavailable in private browsing.
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to main content</a>
+    <header>
+      {page && <a class="home-link" href="/">@codemountains</a>}
+      <nav aria-label="Main menu">
+        {menu.map((item) => (
+          <a href={`/${item.toLowerCase()}/`} aria-current={item === page ? 'page' : undefined}>
+            {item}
+          </a>
+        ))}
+        <button id="theme" type="button" aria-label="Light mode" hidden>
+          <MoonStar class="moon" size="1em" fill="currentColor" />
+          <Sun class="sun" size="1em" fill="currentColor" />
+        </button>
+      </nav>
+    </header>
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+    <script>
+      const root = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>('#theme')!;
+      button.hidden = false;
+      button.setAttribute('aria-pressed', String(root.classList.contains('light')));
+
+      button.addEventListener('click', () => {
+        const light = root.classList.toggle('light');
+        button.setAttribute('aria-pressed', String(light));
+        try {
+          localStorage.setItem('theme', light ? 'light' : 'dark');
+        } catch {
+          // The toggle still works for this page without storage.
+        }
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    color-scheme: dark;
+    --background: #222222;
+    --text: #ededed;
+    --subtle: #cccccc;
+    --muted: #ababab;
+    --accent: #85bce9;
+    --line: color-mix(in srgb, var(--text) 16%, transparent);
+    font: 1rem/1.5 'Nunito Variable', Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.light {
+    color-scheme: light;
+    --background: #fbfcfe;
+    --text: #253850;
+    --subtle: #42566e;
+    --muted: #5a6f86;
+    --accent: #356b99;
+  }
+
+  body {
+    max-width: 56rem;
+    font-size: 1.125rem;
+    margin: 0.75rem auto;
+    padding-inline: min(2rem, 7vw);
+    overflow-wrap: anywhere;
+  }
+
+  .page-panel {
+    margin: 2rem auto;
+    padding: clamp(1.5rem, 5vw, 3rem) clamp(1.25rem, 6vw, 4.5rem);
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    background: radial-gradient(ellipse at top, color-mix(in srgb, var(--accent) 9%, transparent), transparent 65%);
+  }
+
+  h1, h2, p, ul {
+    margin: 0;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  ::selection {
+    color: var(--background);
+    background: var(--accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+
+    html {
+      transition: color 0.35s, background-color 0.35s;
+    }
+  }
+</style>
+
+<style>
+  .skip {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1;
+    padding: 0.5rem 1rem;
+    background: var(--background);
+    transform: translateY(-200%);
+  }
+
+  .skip:focus {
+    transform: none;
+  }
+
+  header, nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-weight: 700;
+  }
+
+  header {
+    padding-block: 1.5rem;
+    justify-content: end;
+    color: var(--subtle);
+  }
+
+  header:is(:hover, :focus-within) {
+    color: var(--text);
+  }
+
+  .home-link {
+    margin-right: auto;
+    font-size: 1.5rem;
+  }
+
+  nav {
+    font-size: 1.3125rem;
+  }
+
+  nav a {
+    padding-block: 0.5rem;
+    margin-block: -0.5rem;
+  }
+
+  nav a[aria-current], nav a:hover {
+    text-decoration: underline 2px var(--accent);
+    text-underline-offset: 0.4em;
+  }
+
+  button {
+    margin: -0.7rem;
+    padding: 0.7rem;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button :global(svg) {
+    display: block;
+  }
+
+  button[aria-pressed="false"] :global(.sun),
+  button[aria-pressed="true"] :global(.moon) {
+    display: none;
+  }
+
+  @media (max-width: 47.999rem) {
+    header {
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .home-link {
+      margin-inline: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    header {
+      transition: color 0.35s;
+    }
+  }
+</style>

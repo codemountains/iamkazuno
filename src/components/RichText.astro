@@ -1,0 +1,65 @@
+---
+import { richText } from '../lib/content';
+
+interface Props {
+  value?: string | null;
+}
+
+const html = richText(Astro.props.value);
+---
+
+{html && <div class="rich-text" set:html={html} />}
+
+<style>
+  .rich-text {
+    color: var(--subtle);
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+  }
+
+  .rich-text :global(> *) {
+    margin: 0;
+  }
+
+  .rich-text :global(> * + *) {
+    margin-top: 1em;
+  }
+
+  .rich-text :global(a) {
+    color: var(--text);
+    text-decoration: underline var(--muted);
+    text-underline-offset: 0.25em;
+  }
+
+  .rich-text :global(a:hover) {
+    text-decoration-color: var(--accent);
+  }
+
+  .rich-text :global(ul) {
+    list-style: disc;
+  }
+
+  .rich-text :global(:is(ol, ul)) {
+    padding-inline-start: 1.5em;
+  }
+
+  .rich-text :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .rich-text :global(blockquote) {
+    padding-left: 1em;
+    border-left: 3px solid var(--line);
+  }
+
+  .rich-text :global(:is(pre, table)) {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .rich-text :global(:is(th, td)) {
+    padding: 0.25em 0.5em;
+    border: 1px solid var(--line);
+  }
+</style>

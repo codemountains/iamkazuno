@@ -1,0 +1,118 @@
+---
+import Box from '@lucide/astro/icons/box';
+import EmptyWorks from '../components/EmptyWorks.astro';
+import RichText from '../components/RichText.astro';
+import Site from '../layouts/Site.astro';
+import { webUrl } from '../lib/content';
+import { fluentEmojiSrc } from '../lib/fluent-emoji';
+import { getWorks } from '../lib/microcms';
+
+const works = (await getWorks()).map(({ icon, title, headline, description, url }) => {
+  const href = webUrl(url);
+  return {
+    image: fluentEmojiSrc(icon),
+    title: title?.trim() || (href && new URL(href).hostname),
+    headline: headline?.trim(),
+    description: description?.trim(),
+    href,
+  };
+}).filter(work => work.title || work.headline || work.description || work.image);
+---
+
+<Site page="Works" description="Software projects by @codemountains.">
+  <section class="page-panel">
+    <h1>Works</h1>
+    {works.length === 0 ? (
+      <EmptyWorks />
+    ) : (
+      <ul>
+        {works.map(({ title, image, href, headline, description }) => (
+          <li>
+            <div class="icon" aria-hidden="true">
+              {image ? (
+                <img src={image} alt="" width="40" height="40" />
+              ) : (
+                <Box size={30} stroke-width={1.4} />
+              )}
+            </div>
+            <div>
+              {title && (
+                <h2>
+                  {href ? <a href={href} target="_blank" rel="noopener noreferrer">{title}</a> : title}
+                </h2>
+              )}
+              {headline && <p class="headline">{headline}</p>}
+              <RichText value={description} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Site>
+
+<style>
+  h1 {
+    font-weight: 700;
+    text-align: center;
+    font-size: clamp(3.125rem, 8vw, 3.5rem);
+    line-height: 1.2;
+    color: var(--subtle);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    color: var(--subtle);
+  }
+
+  .icon {
+    display: grid;
+    place-items: center;
+    min-height: 2.5rem;
+    color: var(--muted);
+  }
+
+  img {
+    object-fit: contain;
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.375rem;
+    font-weight: 400;
+  }
+
+  h2 a {
+    color: var(--text);
+    text-decoration: underline var(--line);
+    text-underline-offset: 0.3em;
+  }
+
+  h2 a:is(:hover, :focus-visible) {
+    text-decoration-color: var(--accent);
+  }
+
+  .headline {
+    margin: 0 0 0.5rem;
+    color: var(--text);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  li :global(.rich-text) {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+</style>

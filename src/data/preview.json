@@ -1,0 +1,21 @@
+{
+  "about": {
+    "bio": "<p>I&apos;m a software engineer who loves hiking and skiing. I develop <a href=\"https://github.com/codemountains/mountix\">mountix</a>, an API for finding mountains in Japan by name or prefecture, and <a href=\"https://github.com/codemountains/powdercrawl\">Powdercrawl</a>, a service that helps skiers and snowboarders check snow conditions across Japan.</p>"
+  },
+  "works": [
+    {
+      "icon": "❄️",
+      "title": "Powdercrawl",
+      "headline": "Find your next powder day.",
+      "description": "<p>Powdercrawl is an AI-native snow and weather data service for skiers and snowboarders in Japan. It brings together the latest snowfall observations, snow depth measurements, and weather forecasts from across the country. Through integrations with ChatGPT and Claude, riders can explore snow conditions, compare destinations, and decide where to ride next.</p>",
+      "url": "https://powdercrawl.com/"
+    },
+    {
+      "icon": "⛰️",
+      "title": "peakarium",
+      "headline": "Every Climb Adds Color",
+      "description": "<p>An iOS app that lets you track your climbs across Japan’s 100 Famous Mountains on an interactive 3D diorama. Built from real terrain, the landscape gradually fills with color as you reach each summit, changing with the seasons along the way.</p>",
+      "url": "https://peakarium.codemountains.dev/"
+    }
+  ]
+}

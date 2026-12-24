@@ -1,0 +1,86 @@
+<ul aria-label="Social links">
+  <li>
+    <a href="https://github.com/codemountains" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 21v-3c0-1 .3-1.7 1-2.2-4-.5-6-2.6-6-6 0-1.5.5-2.8 1.5-3.8C5 5 5 3.5 5.5 2c1 0 2.6.6 4 1.5a12 12 0 0 1 5 0c1.4-.9 3-1.5 4-1.5.5 1.5.5 3 0 4A5.2 5.2 0 0 1 20 9.8c0 3.4-2 5.5-6 6 .7.5 1 1.2 1 2.2v3" />
+        <path d="M9 19c-4.7 1-4-2.6-6-3" />
+      </svg>
+    </a>
+  </li>
+  <li>
+    <a href="https://x.com/codemountains" target="_blank" rel="noopener noreferrer" aria-label="X">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M2 3h6.3l5.1 6.8L19.3 3h2.4l-7.2 8.2L22 21h-6.3l-5.5-7.2L4 21H1.6L9.1 12.3 2 3Zm3.5 1.7 11 14.6h2L7.4 4.7Z" />
+      </svg>
+    </a>
+  </li>
+  <li>
+    <a href="https://www.instagram.com/drop_in_com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5.25" />
+        <circle cx="12" cy="12" r="4.4" />
+        <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+      </svg>
+    </a>
+  </li>
+</ul>
+
+<style>
+  ul {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  a {
+    display: grid;
+    place-items: center;
+    padding-block: 0.375rem;
+    margin-block: -0.375rem;
+    color: var(--muted);
+  }
+
+  svg {
+    width: clamp(2rem, 4.5vh, 3.25rem);
+    height: auto;
+  }
+
+  a:is(:hover, :focus-visible, :active) {
+    color: var(--text);
+  }
+
+  @media (max-width: 47.999rem) {
+    ul {
+      gap: 0.75rem;
+    }
+
+    a {
+      width: 4.5rem;
+      height: 4.5rem;
+      margin: 0;
+    }
+
+    svg {
+      width: 2.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    ul {
+      animation: reveal 1.2s ease-out;
+    }
+
+    a {
+      transition: color 0.35s, transform 0.4s;
+    }
+
+    a:hover {
+      transform: scale(1.1);
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; }
+    }
+  }
+</style>
