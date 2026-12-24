@@ -2,6 +2,7 @@
 import '@fontsource-variable/nunito';
 import Moon from '@lucide/astro/icons/moon';
 import Sun from '@lucide/astro/icons/sun';
+import { socialLinks } from '../lib/social';
 
 const menu = ['About', 'Works'] as const;
 
@@ -13,10 +14,32 @@ interface Props {
 
 const { page, pageNumber = 1, description } = Astro.props;
 const suffix = pageNumber > 1 ? ` – Page ${pageNumber}` : '';
-const title = page ? `${page}${suffix} | @codemountains` : '@codemountains — Software Engineer';
+const is404 = page === '404 – Page not found';
+const titles = {
+  About: 'About Kazuno Fukuda | @codemountains',
+  Works: `Software Projects${suffix} | Kazuno Fukuda (@codemountains)`,
+  '404 – Page not found': '404 – Page not found | @codemountains',
+};
+const title = page ? titles[page] : 'Kazuno Fukuda (@codemountains) — Software Engineer';
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const imageUrl = new URL('/og.png', pageUrl);
 const imageAlt = 'Kazuno Fukuda (@codemountains), Software Engineer, holding skis in the snowy mountains.';
+const profile = Astro.site && (!page || page === 'About') && {
+  '@context': 'https://schema.org',
+  '@type': page ? 'ProfilePage' : 'WebSite',
+  url: pageUrl.href,
+  name: page ? title : '@codemountains',
+  [page ? 'mainEntity' : 'author']: {
+    '@type': 'Person',
+    '@id': new URL('/about/#person', Astro.site).href,
+    name: 'Kazuno Fukuda',
+    alternateName: '@codemountains',
+    jobTitle: 'Software Engineer',
+    url: new URL('/about/', Astro.site).href,
+    image: new URL('/codemountains.jpg', Astro.site).href,
+    sameAs: Object.values(socialLinks),
+  },
+};
 ---
 
 <!doctype html>
@@ -26,8 +49,10 @@ const imageAlt = 'Kazuno Fukuda (@codemountains), Software Engineer, holding ski
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {page !== '404 – Page not found' && (
+    {is404 ? <meta name="robots" content="noindex" /> : (
       <>
+        {Astro.site && <link rel="canonical" href={pageUrl.href} />}
+        {profile && <script type="application/ld+json" is:inline set:html={JSON.stringify(profile).replaceAll('<', '\\u003c')} />}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="@codemountains" />
         <meta property="og:title" content={title} />

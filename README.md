@@ -53,9 +53,12 @@ Run `npm run preview` to review the build locally, then deploy `dist/`.
 
 The profile photo is stored in `public/codemountains.jpg`.
 Open Graph and Twitter Cards share the static 1200 × 630 image in `public/og.png`.
-The deployment workflow sets `CLOUDFLARE_CUSTOM_DOMAIN` at build time for absolute share URLs.
+The deployment workflow sets `CLOUDFLARE_CUSTOM_DOMAIN` at build time for absolute share URLs,
+canonical links, and structured data on the home and About pages.
+With this setting, Astro also generates `robots.txt` and `sitemap.xml` from the built pages,
+including all Works pages and excluding the 404 page.
 To preview these URLs locally, run `CLOUDFLARE_CUSTOM_DOMAIN=example.com npm run build`.
-Edit `src/components/SocialLinks.astro` to update the GitHub, X, and Instagram links.
+Edit `src/lib/social.ts` to update the GitHub, X, and Instagram links.
 
 ## Deploy to Cloudflare Workers
 

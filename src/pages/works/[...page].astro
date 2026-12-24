@@ -26,9 +26,13 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { page } = Astro.props;
 const { data: works, currentPage, lastPage, url } = page;
+const names = works.flatMap(({ title }) => title ? [title] : []).slice(0, 3);
+const summary = names.length ? `, including ${new Intl.ListFormat('en').format(names)}` : '';
+const pagination = lastPage > 1 ? ` Page ${currentPage} of ${lastPage}.` : '';
+const description = `Software projects by Kazuno Fukuda (@codemountains)${summary}.${pagination}`;
 ---
 
-<Site page="Works" pageNumber={currentPage} description="Software projects by @codemountains.">
+<Site page="Works" pageNumber={currentPage} description={description}>
   <section class="page-panel">
     <h1>Works</h1>
     {works.length === 0 ? (
