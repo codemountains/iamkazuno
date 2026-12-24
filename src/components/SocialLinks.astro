@@ -50,8 +50,14 @@ import { socialLinks } from '../lib/social';
     height: auto;
   }
 
-  a:is(:hover, :focus-visible, :active) {
+  a:is(:focus-visible, :active) {
     color: var(--text);
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      color: var(--text);
+    }
   }
 
   @media (max-width: 47.999rem) {
@@ -79,12 +85,14 @@ import { socialLinks } from '../lib/social';
       transition: color 0.35s, transform 0.4s;
     }
 
-    a:hover {
-      transform: scale(1.1);
-    }
-
     @keyframes reveal {
       from { opacity: 0; }
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    a:hover {
+      transform: scale(1.1);
     }
   }
 </style>

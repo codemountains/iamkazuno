@@ -15,12 +15,7 @@ interface Props {
 const { page, pageNumber = 1, description } = Astro.props;
 const suffix = pageNumber > 1 ? ` – Page ${pageNumber}` : '';
 const is404 = page === '404 – Page not found';
-const titles = {
-  About: 'About Kazuno Fukuda | @codemountains',
-  Works: `Software Projects${suffix} | Kazuno Fukuda (@codemountains)`,
-  '404 – Page not found': '404 – Page not found | @codemountains',
-};
-const title = page ? titles[page] : 'Kazuno Fukuda (@codemountains) — Software Engineer';
+const title = page ? `${page}${suffix} | @codemountains` : '@codemountains';
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const imageUrl = new URL('/og.png', pageUrl);
 const imageAlt = 'Kazuno Fukuda (@codemountains), Software Engineer, holding skis in the snowy mountains.';
@@ -28,7 +23,7 @@ const profile = Astro.site && (!page || page === 'About') && {
   '@context': 'https://schema.org',
   '@type': page ? 'ProfilePage' : 'WebSite',
   url: pageUrl.href,
-  name: page ? title : '@codemountains',
+  name: title,
   [page ? 'mainEntity' : 'author']: {
     '@type': 'Person',
     '@id': new URL('/about/#person', Astro.site).href,
@@ -231,7 +226,7 @@ const profile = Astro.site && (!page || page === 'About') && {
     color: var(--subtle);
   }
 
-  header:is(:hover, :focus-within) {
+  header:has(:focus-visible) {
     color: var(--text);
   }
 
@@ -247,11 +242,23 @@ const profile = Astro.site && (!page || page === 'About') && {
   nav a {
     padding-block: 0.5rem;
     margin-block: -0.5rem;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
   }
 
-  nav a[aria-current], nav a:hover {
-    text-decoration: underline 2px var(--accent);
-    text-underline-offset: 0.4em;
+  nav a[aria-current] {
+    text-decoration-line: underline;
+  }
+
+  @media (hover: hover) {
+    header:hover {
+      color: var(--text);
+    }
+
+    nav a:hover {
+      text-decoration-line: underline;
+    }
   }
 
   button {
