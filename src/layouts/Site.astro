@@ -1,6 +1,6 @@
 ---
 import '@fontsource-variable/nunito';
-import MoonStar from '@lucide/astro/icons/moon-star';
+import Moon from '@lucide/astro/icons/moon';
 import Sun from '@lucide/astro/icons/sun';
 
 const menu = ['About', 'Works'] as const;
@@ -66,8 +66,8 @@ const imageAlt = 'Kazuno Fukuda (@codemountains), Software Engineer, holding ski
           </a>
         ))}
         <button id="theme" type="button" aria-label="Light mode" hidden>
-          <MoonStar class="moon" size="1em" fill="currentColor" />
-          <Sun class="sun" size="1em" fill="currentColor" />
+          <Moon class="moon" size="1em" />
+          <Sun class="sun" size="1em" />
         </button>
       </nav>
     </header>
