@@ -32,7 +32,7 @@ If you set only one variable, or if authentication or a network request fails, t
 
 ## Update and publish content
 
-Edit and publish the About bio and Works entries in microCMS. The site fetches all published projects in the order shown in the microCMS dashboard.
+Edit and publish the About bio and Works entries in microCMS. The site fetches all published projects in the order shown in the microCMS dashboard. Works displays five projects per page, starting at `/works/` and continuing at `/works/2/`.
 
 | Page | Endpoint | API type | Fields |
 | --- | --- | --- | --- |

@@ -33,7 +33,7 @@ async function render(t, { about, works }) {
 
   await build({ outDir, logLevel: 'silent' });
   const page = name => readFile(join(outDir, name, 'index.html'), 'utf8');
-  return { about: await page('about'), works: await page('works') };
+  return { page, about: await page('about'), works: await page('works') };
 }
 
 test('renders published content and projects, sanitizes rich text, and validates links', async t => {
@@ -57,7 +57,7 @@ test('renders published content and projects, sanitizes rich text, and validates
   assert.match(works, /Snow<\/a>.*?Find your next powder day\.<\/p>.*?Docs/s);
   assert.match(works, />Every Climb Adds Color<\/p>/);
   assert.equal(works.match(/class="headline"/g)?.length, 2);
-  assert.doesNotMatch(works, /No projects to show yet/);
+  assert.doesNotMatch(works, /No projects to show yet|Works pagination/);
   assert.doesNotMatch(about + works, /test-only-placeholder|unsafe\(\)|javascript:/);
 });
 
@@ -69,4 +69,26 @@ test('renders both pages when About is unpublished and Works is empty', async t 
 
 test('fails the build on permission errors instead of falling back to preview data', async t => {
   await assert.rejects(render(t, { about: Response.json({}, { status: 403 }), works: [] }), /403/);
+});
+
+test('paginates visible projects in CMS order and links adjacent pages', async t => {
+  const projects = Array.from({ length: 11 }, (_, i) => ({ title: `Project ${i + 1}` }));
+  const { works, page } = await render(t, {
+    about: Response.json({}),
+    works: [{ title: ' ' }, ...projects],
+  });
+  const second = await page('works/2');
+  const last = await page('works/3');
+  const titles = html => html.match(/Project [0-9]+/g);
+  const expected = projects.map(project => project.title);
+  assert.deepEqual(titles(works), expected.slice(0, 5));
+  assert.deepEqual(titles(second), expected.slice(5, 10));
+  assert.deepEqual(titles(last), expected.slice(10));
+  assert.doesNotMatch(works, /rel="prev"/);
+  assert.ok(works.includes('rel="next" href="/works/2/"'));
+  assert.ok(second.includes('rel="prev" href="/works/"'));
+  assert.ok(second.includes('2 / 3'));
+  assert.ok(second.includes('rel="next" href="/works/3/"'));
+  assert.ok(last.includes('rel="prev" href="/works/2/"'));
+  assert.doesNotMatch(last, /rel="next"/);
 });
