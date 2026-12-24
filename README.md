@@ -52,6 +52,9 @@ For production, run `npm run build` after publishing changes to regenerate the s
 Run `npm run preview` to review the build locally, then deploy `dist/`.
 
 The profile photo is stored in `public/codemountains.jpg`.
+Open Graph and Twitter Cards share the static 1200 × 630 image in `public/og.png`.
+The deployment workflow sets `CLOUDFLARE_CUSTOM_DOMAIN` at build time for absolute share URLs.
+To preview these URLs locally, run `CLOUDFLARE_CUSTOM_DOMAIN=example.com npm run build`.
 Edit `src/components/SocialLinks.astro` to update the GitHub, X, and Instagram links.
 
 ## Deploy to Cloudflare Workers

@@ -30,9 +30,11 @@ jobs:
 
       - name: Build with published microCMS content
         env:
+          CLOUDFLARE_CUSTOM_DOMAIN: ${{ secrets.CLOUDFLARE_CUSTOM_DOMAIN }}
           MICROCMS_SERVICE_DOMAIN: ${{ secrets.MICROCMS_SERVICE_DOMAIN }}
           MICROCMS_API_KEY: ${{ secrets.MICROCMS_API_KEY }}
         run: |
+          : "${CLOUDFLARE_CUSTOM_DOMAIN:?Missing CLOUDFLARE_CUSTOM_DOMAIN}"
           : "${MICROCMS_SERVICE_DOMAIN:?Missing MICROCMS_SERVICE_DOMAIN}"
           : "${MICROCMS_API_KEY:?Missing MICROCMS_API_KEY}"
           npm run build
