@@ -1,23 +1,34 @@
 # iamkazuno
 
-@codemountains’ portfolio, built with Astro and published as static HTML.
+The source of [iamkaz.uno](https://iamkaz.uno), @codemountains’ portfolio.
+Astro builds static HTML from content in microCMS, and GitHub Actions publishes it to Cloudflare Workers.
+
+[![The share image of iamkaz.uno, with a photo of @codemountains holding skis](public/og.png)](https://iamkaz.uno)
 
 ## Local development
 
-Use Node.js 24 and npm.
+Use Node.js 24 and npm. You do not need a microCMS or Cloudflare account.
 
 ```sh
 npm ci
-cp -n .env.example .env
 npm run dev
 ```
 
 Open the [local site](http://localhost:4321/) to see your changes.
-Run `npm run check` to check types and `npm test` to verify HTML generation against a mock API.
+Until you configure microCMS, the site shows the content in `src/data/preview.json`.
+
+## Make it your own
+
+To reuse this site, fork the repository and replace the parts that describe @codemountains.
+
+1. Edit your name, handle, role, descriptions, and social links in `src/lib/profile.ts`. To add or remove a social network, also edit `src/components/SocialLinks.astro`.
+2. Replace the images in `public/`: `codemountains.jpg` (460 × 460 profile photo), `og.png` (1200 × 630 share image), and `favicon.png` (96 × 96).
+3. Replace the bio and projects in `src/data/preview.json`, or [configure microCMS](#configure-microcms).
+4. Change the Worker `name` in `cloudflare.config.ts` before you [deploy](#deploy-to-cloudflare-workers).
 
 ## Configure microCMS
 
-For local development, set these variables in `.env`. For production, set them in your build environment.
+For local development, run `cp -n .env.example .env` and set these variables in `.env`. For production, set them in your build environment.
 
 | Environment variable | Value |
 | --- | --- |
@@ -51,14 +62,11 @@ During development, reload the page to fetch the latest published content.
 For production, [configure the microCMS webhooks](#rebuild-on-microcms-changes) to rebuild automatically.
 To review the build locally, run `npm run build` followed by `npm run preview`.
 
-The profile photo is stored in `public/codemountains.jpg`.
-Open Graph and Twitter Cards share the static 1200 × 630 image in `public/og.png`.
 The deployment workflow sets `CLOUDFLARE_CUSTOM_DOMAIN` at build time for absolute share URLs,
 canonical links, and structured data on the home and About pages.
 With this setting, Astro also generates `robots.txt` and `sitemap.xml` from the built pages,
 including all Works pages and excluding the 404 page.
 To preview these URLs locally, run `CLOUDFLARE_CUSTOM_DOMAIN=example.com npm run build`.
-Edit `src/lib/social.ts` to update the GitHub, X, and Instagram links.
 
 ## Deploy to Cloudflare Workers
 
@@ -70,7 +78,8 @@ as static assets to the `iamkazuno` Worker defined in [cloudflare.config.ts](clo
 Pushes that change only files listed under `paths-ignore` in the workflow, such as this README or the tests, do not deploy.
 If a deployment fails and the next push is skipped, run the workflow manually to publish the earlier change.
 
-Before the first push, add these [GitHub Actions repository secrets](https://github.com/codemountains/iamkazuno/settings/secrets/actions).
+Before the first push, add these repository secrets in **Settings → Secrets and variables → Actions**.
+In a fork, also enable workflows in the **Actions** tab.
 
 | Secret | Value |
 | --- | --- |
@@ -91,10 +100,34 @@ To check packaging locally without publishing, run `npm run build` followed by `
 
 Once the workflow is on `main`, configure the [GitHub Actions integration](https://help.microcms.io/ja/knowledge/webhook-github-actions-settings).
 
-1. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) with resource owner `codemountains`, access only to `iamkazuno`, and **Contents → Read and write**.
+1. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) with your repository’s owner as the resource owner, access only to your repository, and **Contents → Read and write**.
 2. For **each** API (`about` and `works`), open **API settings → Webhook → Add → GitHub Actions** in microCMS.
-3. Enter the token, owner `codemountains`, repository `iamkazuno`, and trigger event name `microcms_build`.
+3. Enter the token, your repository’s owner and name, and the trigger event name `microcms_build`.
 4. Enable publishing and updates (including Works reordering), unpublishing, and deletion of published content. Leave draft events off. Save both webhooks.
-5. After publishing a change, verify the run in [GitHub Actions](https://github.com/codemountains/iamkazuno/actions/workflows/deploy.yml).
+5. After publishing a change, verify the run of **Deploy to Cloudflare Workers** in the **Actions** tab.
 
 Replace the token in both webhooks before it expires. To rebuild manually, select **Run workflow** on `main`.
+
+## Contribute
+
+Report bugs in [GitHub Issues](https://github.com/codemountains/iamkazuno/issues), or open a pull request with a fix.
+This is a personal site, so open an issue before you change its design or content.
+
+Before you open a pull request, run the checks that CI runs. They need no secrets.
+
+```sh
+npm run check
+npm test
+npm run build
+```
+
+To check the pages in a real browser, follow [the verification guide](.claude/skills/verify-iamkazuno/SKILL.md).
+
+## License
+
+The source code is available under the [MIT License](LICENSE).
+
+The license does not cover the content about @codemountains: the photo and the images made from it (`public/codemountains.jpg`, `public/og.png`, and `public/favicon.png`), and the text in `src/lib/profile.ts` and `src/data/preview.json`.
+Replace this content before you publish your own site.
+
+The fonts and icons keep their own licenses, which are in [`public/licenses/`](public/licenses/).
