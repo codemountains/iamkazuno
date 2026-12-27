@@ -82,7 +82,7 @@ This does not cover the headers in `public/_headers`, the custom domain or Cloud
 $V stop
 ```
 
-Closes this run's browser, stops its server and deletes its build in `site/`. The rest of the evidence directory stays. Stop every run you launch, including failed attempts. Never kill `node` or a browser by name.
+Stops this run's server, deletes its temporary build and closes its browser. The evidence directory stays. Stop every run you launch, including failed attempts. Never kill `node` or a browser by name.
 
 ## Keep it current
 

@@ -98,32 +98,36 @@ async function launch(scenario = 'pages') {
   mockMicroCMS(usesFixture && JSON.parse(readFileSync(join(fixtures, `${scenario}.json`), 'utf8')));
 
   const id = randomBytes(3).toString('hex');
-  const evidence = join(runs, id);
+  // Build under node_modules, where the built chunks can import packages and dev servers do not watch.
+  // A running dev server reloads its pages when HTML files change anywhere else in the repository.
+  const astroRoot = dirname(fileURLToPath(import.meta.resolve('astro/package.json')));
+  const work = join(astroRoot, '../.cache/verify-iamkazuno', id);
   const run = {
     id,
     scenario,
     commit: execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
     source: fingerprint(),
     startedAt: new Date().toISOString(),
-    // Astro keeps intermediate files in outDir only when it is inside the working directory.
-    // Anywhere else, parallel builds share .astro/.prerender and corrupt each other.
-    site: join(evidence, 'site'),
-    evidence,
+    work,
+    site: join(work, 'site'),
+    evidence: join(runs, id),
   };
-  mkdirSync(run.site, { recursive: true });
-  process.chdir(root);
+  mkdirSync(run.evidence, { recursive: true });
+  mkdirSync(work, { recursive: true });
+  // Astro keeps intermediate files in outDir only when it is inside the working directory.
+  // Otherwise parallel builds share .astro/.prerender and corrupt each other.
+  process.chdir(work);
 
   try {
     const { build } = await import('astro');
-    await build({ root, outDir: run.site, logLevel: 'warn' });
+    await build({ root, outDir: run.site, cacheDir: join(work, 'cache'), logLevel: 'warn' });
 
     const port = await freePort();
-    const astro = join(dirname(fileURLToPath(import.meta.resolve('astro/package.json'))), 'bin/astro.mjs');
     const log = openSync(join(run.evidence, 'server.log'), 'a');
     // execPath skips version-manager shims, so run.pid is the server itself.
     // --ignore-lock leaves the lock file of the user's own dev or preview server alone.
     const server = spawn(process.execPath, [
-      astro, 'preview', '--ignore-lock', '--outDir', run.site, '--host', '127.0.0.1', '--port', String(port),
+      join(astroRoot, 'bin/astro.mjs'), 'preview', '--ignore-lock', '--outDir', run.site, '--host', '127.0.0.1', '--port', String(port),
     ], { cwd: root, detached: true, stdio: ['ignore', log, log] });
     server.unref();
     run.pid = server.pid;
@@ -139,7 +143,7 @@ async function launch(scenario = 'pages') {
     if (problems.length) throw new Error(problems.join('; '));
   } catch (error) {
     await stopServer(run);
-    rmSync(run.site, { recursive: true, force: true });
+    rmSync(run.work, { recursive: true, force: true });
     if (run.pid) saveRun({ ...run, stoppedAt: new Date().toISOString() });
     else rmSync(run.evidence, { recursive: true, force: true });
     fail(`launch: ${error.stack}`);
@@ -183,8 +187,9 @@ function browser(run, args) {
   const resolved = ['open', 'goto', 'tab-new'].includes(args[0])
     ? args.map((arg, i) => i > 0 && arg.startsWith('/') ? run.url + arg : arg)
     : args;
+  // --prefer-offline uses the installed CLI without asking the npm registry on every command.
   const { status, stdout, stderr, error } = spawnSync('npx', [
-    '-y', playwright, `-s=verify-${run.id}`, ...resolved,
+    '-y', '--prefer-offline', playwright, `-s=verify-${run.id}`, ...resolved,
   ], { cwd: run.evidence, encoding: 'utf8' });
   const output = (stdout ?? '') + (stderr ?? '') + (error ? `${error}\n` : '');
   appendFileSync(join(run.evidence, 'transcript.log'), `$ browser ${args.join(' ')}\n${output}\n`);
@@ -201,9 +206,10 @@ async function stopServer(run) {
 
 async function stop(run) {
   if (run.stoppedAt) fail(`run ${run.id} was already stopped`);
-  browser(run, ['close']);
   await stopServer(run);
-  rmSync(run.site, { recursive: true, force: true });
+  rmSync(run.work, { recursive: true, force: true });
+  // The transcript exists once a browser command has run.
+  if (existsSync(join(run.evidence, 'transcript.log'))) browser(run, ['close']);
   saveRun({ ...run, stoppedAt: new Date().toISOString() });
   process.exitCode = 0;
   console.log(`STOPPED run=${run.id}\nevidence kept in ${run.evidence}`);
