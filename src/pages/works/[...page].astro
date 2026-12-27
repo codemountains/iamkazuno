@@ -7,6 +7,7 @@ import Site from '../../layouts/Site.astro';
 import { webUrl } from '../../lib/content';
 import { fluentEmojiSrc } from '../../lib/fluent-emoji';
 import { getWorks } from '../../lib/microcms';
+import { profile } from '../../lib/profile';
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
   const works = (await getWorks()).map(({ icon, title, headline, description, url }) => {
@@ -29,7 +30,7 @@ const { data: works, currentPage, lastPage, url } = page;
 const names = works.flatMap(({ title }) => title ? [title] : []).slice(0, 3);
 const summary = names.length ? `, including ${new Intl.ListFormat('en').format(names)}` : '';
 const pagination = lastPage > 1 ? ` Page ${currentPage} of ${lastPage}.` : '';
-const description = `Software projects by Kazuno Fukuda (@codemountains)${summary}.${pagination}`;
+const description = `Software projects by ${profile.name} (${profile.handle})${summary}.${pagination}`;
 ---
 
 <Site page="Works" pageNumber={currentPage} description={description}>
