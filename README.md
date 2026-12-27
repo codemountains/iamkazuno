@@ -48,8 +48,8 @@ For each project on the Works page, use the following fields to control how it a
 The site sanitizes rich text on both pages before rendering it, removing scripts, iframes, and other disallowed elements.
 
 During development, reload the page to fetch the latest published content.
-For production, run `npm run build` after publishing changes to regenerate the static site.
-Run `npm run preview` to review the build locally, then deploy `dist/`.
+For production, [configure the microCMS webhooks](#rebuild-on-microcms-changes) to rebuild automatically.
+To review the build locally, run `npm run build` followed by `npm run preview`.
 
 The profile photo is stored in `public/codemountains.jpg`.
 Open Graph and Twitter Cards share the static 1200 × 630 image in `public/og.png`.
@@ -62,7 +62,8 @@ Edit `src/lib/social.ts` to update the GitHub, X, and Instagram links.
 
 ## Deploy to Cloudflare Workers
 
-The [deployment workflow](.github/workflows/deploy.yml) runs on pushes to `main`.
+The [deployment workflow](.github/workflows/deploy.yml) runs on pushes to `main`,
+manual runs on `main`, and `microcms_build` repository dispatches on the default branch (`main`).
 It checks types, runs tests, builds the site from microCMS, and publishes `dist/`
 as static assets to the `iamkazuno` Worker defined in [cloudflare.config.ts](cloudflare.config.ts).
 
@@ -81,7 +82,16 @@ After adding or updating the custom domain secret, run **Deploy to Cloudflare Wo
 The hostname becomes public when Cloudflare provisions DNS and TLS.
 
 The workflow requires both microCMS secrets to prevent publishing the preview snapshot.
-After publishing content in microCMS, open **Actions → Deploy to Cloudflare Workers → Run workflow**
-and select `main` to rebuild without a code change.
-
 To check packaging locally without publishing, run `npm run build` followed by `npx cf deploy dist --dry-run`.
+
+### Rebuild on microCMS changes
+
+Once the workflow is on `main`, configure the [GitHub Actions integration](https://help.microcms.io/ja/knowledge/webhook-github-actions-settings).
+
+1. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) with resource owner `codemountains`, access only to `iamkazuno`, and **Contents → Read and write**.
+2. For **each** API (`about` and `works`), open **API settings → Webhook → Add → GitHub Actions** in microCMS.
+3. Enter the token, owner `codemountains`, repository `iamkazuno`, and trigger event name `microcms_build`.
+4. Enable publishing and updates (including Works reordering), unpublishing, and deletion of published content. Leave draft events off. Save both webhooks.
+5. After publishing a change, verify the run in [GitHub Actions](https://github.com/codemountains/iamkazuno/actions/workflows/deploy.yml).
+
+Replace the token in both webhooks before it expires. To rebuild manually, select **Run workflow** on `main`.
