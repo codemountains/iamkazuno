@@ -3,6 +3,15 @@ name: Deploy to Cloudflare Workers
 on:
   push:
     branches: [main]
+    # These files never reach the built site. A push that changes any other file deploys.
+    paths-ignore:
+      - '.claude/**'
+      - '.env.example'
+      - '.github/dependabot.yml'
+      - '.github/workflows/ci.yml'
+      - '.gitignore'
+      - 'README.md'
+      - 'tests/**'
   repository_dispatch:
     types: [microcms_build]
   workflow_dispatch:

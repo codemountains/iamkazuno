@@ -67,6 +67,9 @@ manual runs on `main`, and `microcms_build` repository dispatches on the default
 It checks types, runs tests, builds the site from microCMS, and publishes `dist/`
 as static assets to the `iamkazuno` Worker defined in [cloudflare.config.ts](cloudflare.config.ts).
 
+Pushes that change only files listed under `paths-ignore` in the workflow, such as this README or the tests, do not deploy.
+If a deployment fails and the next push is skipped, run the workflow manually to publish the earlier change.
+
 Before the first push, add these [GitHub Actions repository secrets](https://github.com/codemountains/iamkazuno/settings/secrets/actions).
 
 | Secret | Value |
