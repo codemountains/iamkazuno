@@ -1,0 +1,19 @@
+{
+  "about": {
+    "bio": "<p>Fixture bio with a <a href=\"https://example.org/bio\">bio link</a>.</p><ul><li>Hiking</li><li>Skiing</li></ul><script>document.title = 'unsafe'</script>"
+  },
+  "works": [
+    { "title": "Emoji Project", "icon": "🏔️", "headline": "Has every field", "description": "<p>Read the <a href=\"https://example.org/docs\">docs</a>.</p>", "url": "https://example.org/emoji" },
+    { "title": " ", "description": "" },
+    { "title": "Plain Project", "description": "<p>No icon and no link.</p>" },
+    { "title": "Unsafe Project", "icon": "Snow", "url": "javascript:document.title='unsafe'" },
+    { "url": "https://hostname.example.org/path" },
+    { "headline": "Headline Only" },
+    { "title": "Project 6" },
+    { "title": "Project 7" },
+    { "title": "Project 8" },
+    { "title": "Project 9" },
+    { "title": "Project 10" },
+    { "title": "Project 11" }
+  ]
+}
