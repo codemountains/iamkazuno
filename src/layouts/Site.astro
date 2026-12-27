@@ -2,7 +2,7 @@
 import '@fontsource-variable/nunito';
 import Moon from '@lucide/astro/icons/moon';
 import Sun from '@lucide/astro/icons/sun';
-import { socialLinks } from '../lib/social';
+import { profile } from '../lib/profile';
 
 const menu = ['About', 'Works'] as const;
 
@@ -15,11 +15,10 @@ interface Props {
 const { page, pageNumber = 1, description } = Astro.props;
 const suffix = pageNumber > 1 ? ` – Page ${pageNumber}` : '';
 const is404 = page === '404 – Page not found';
-const title = page ? `${page}${suffix} | @codemountains` : '@codemountains';
+const title = page ? `${page}${suffix} | ${profile.handle}` : profile.handle;
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const imageUrl = new URL('/og.png', pageUrl);
-const imageAlt = 'Kazuno Fukuda (@codemountains), Software Engineer, holding skis in the snowy mountains.';
-const profile = Astro.site && (!page || page === 'About') && {
+const structuredData = Astro.site && (!page || page === 'About') && {
   '@context': 'https://schema.org',
   '@type': page ? 'ProfilePage' : 'WebSite',
   url: pageUrl.href,
@@ -27,12 +26,12 @@ const profile = Astro.site && (!page || page === 'About') && {
   [page ? 'mainEntity' : 'author']: {
     '@type': 'Person',
     '@id': new URL('/about/#person', Astro.site).href,
-    name: 'Kazuno Fukuda',
-    alternateName: '@codemountains',
-    jobTitle: 'Software Engineer',
+    name: profile.name,
+    alternateName: profile.handle,
+    jobTitle: profile.role,
     url: new URL('/about/', Astro.site).href,
-    image: new URL('/codemountains.jpg', Astro.site).href,
-    sameAs: Object.values(socialLinks),
+    image: new URL(profile.photo, Astro.site).href,
+    sameAs: Object.values(profile.socialLinks),
   },
 };
 ---
@@ -47,9 +46,9 @@ const profile = Astro.site && (!page || page === 'About') && {
     {is404 ? <meta name="robots" content="noindex" /> : (
       <>
         {Astro.site && <link rel="canonical" href={pageUrl.href} />}
-        {profile && <script type="application/ld+json" is:inline set:html={JSON.stringify(profile).replaceAll('<', '\\u003c')} />}
+        {structuredData && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />}
         <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="@codemountains" />
+        <meta property="og:site_name" content={profile.handle} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:url" content={pageUrl.href} />
@@ -57,13 +56,13 @@ const profile = Astro.site && (!page || page === 'About') && {
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={imageAlt} />
+        <meta property="og:image:alt" content={profile.shareImageAlt} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@codemountains" />
+        <meta name="twitter:site" content={profile.handle} />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={imageUrl.href} />
-        <meta name="twitter:image:alt" content={imageAlt} />
+        <meta name="twitter:image:alt" content={profile.shareImageAlt} />
       </>
     )}
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
@@ -80,7 +79,7 @@ const profile = Astro.site && (!page || page === 'About') && {
   <body>
     <a class="skip" href="#content">Skip to main content</a>
     <header>
-      {page && <a class="home-link" href="/">@codemountains</a>}
+      {page && <a class="home-link" href="/">{profile.handle}</a>}
       <nav aria-label="Main menu">
         {menu.map((item) => (
           <a href={`/${item.toLowerCase()}/`} aria-current={item === page ? 'page' : undefined}>

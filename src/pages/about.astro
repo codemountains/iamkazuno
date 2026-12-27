@@ -5,14 +5,15 @@ import ProfileRole from '../components/ProfileRole.astro';
 import RichText from '../components/RichText.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import { getAbout } from '../lib/microcms';
+import { profile } from '../lib/profile';
 
 const { bio } = await getAbout();
 ---
 
-<Site page="About" description="Meet Kazuno Fukuda (@codemountains), a software engineer who loves hiking and skiing.">
+<Site page="About" description={profile.aboutDescription}>
   <article class="page-panel">
     <Portrait />
-    <h1>Kazuno Fukuda</h1>
+    <h1>{profile.name}</h1>
     <p><ProfileRole /></p>
     <RichText value={bio} />
     <SocialLinks />
