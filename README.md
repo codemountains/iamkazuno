@@ -1,7 +1,7 @@
 # iamkazuno
 
 The source of [iamkaz.uno](https://iamkaz.uno), @codemountains’ portfolio.
-Astro builds static HTML from content in microCMS, and GitHub Actions publishes it to Cloudflare Workers.
+Astro builds HTML and Markdown from content in microCMS, and GitHub Actions publishes both to Cloudflare Workers.
 
 [![The share image of iamkaz.uno, with a photo of @codemountains holding skis](public/og.png)](https://iamkaz.uno)
 
@@ -64,16 +64,36 @@ To review the build locally, run `npm run build` followed by `npm run preview`.
 
 The deployment workflow sets `CLOUDFLARE_CUSTOM_DOMAIN` at build time for absolute share URLs,
 canonical links, and structured data on the home and About pages.
-With this setting, Astro also generates `robots.txt` and `sitemap.xml` from the built pages,
-including all Works pages and excluding the 404 page.
+With this setting, Astro also generates `sitemap.xml` and links it from `robots.txt`.
+The sitemap includes all Works pages and excludes the 404 page.
 To preview these URLs locally, run `CLOUDFLARE_CUSTOM_DOMAIN=example.com npm run build`.
+
+## Agent access
+
+The Worker serves HTML by default. Request the home page, About or any Works page with
+`Accept: text/markdown` to get the Markdown version. Both responses include `Vary: Accept`.
+Astro converts the sanitized pages at build time, so reading Markdown never calls microCMS.
+The [Worker configuration](cloudflare.config.ts) lists the paths that run the Worker first.
+Include any new page routes there.
+
+With `CLOUDFLARE_CUSTOM_DOMAIN` set, the home page advertises two resources in its `Link` header.
+
+- `/.well-known/ai-catalog.json` describes the portfolio guide and example questions.
+- `/.well-known/agent-skills/index.json` links to the guide and includes its SHA-256 digest.
+
+Browsers with WebMCP support can call `get_profile` and `list_projects` on the built pages.
+These tools only read public Markdown. The site has no public API, remote MCP server or A2A agent.
+The Content Signals in [astro.config.mjs](astro.config.mjs) allow search and AI answers and opt out of AI training.
+
+`npm run preview` serves the static files, including `/about/index.md`. Run `npm run test:worker`
+after building to test the actual Worker routing and headers locally with Miniflare.
 
 ## Deploy to Cloudflare Workers
 
 The [deployment workflow](.github/workflows/deploy.yml) runs on pushes to `main`,
 manual runs on `main`, and `microcms_build` repository dispatches on the default branch (`main`).
-It checks types, runs tests, builds the site from microCMS, and publishes `dist/`
-as static assets to the `iamkazuno` Worker defined in [cloudflare.config.ts](cloudflare.config.ts).
+It checks types, runs tests, builds the site from microCMS, and publishes the
+[Worker](src/worker.mjs) and the static files from `dist/` together.
 
 Pushes that change only files listed under `paths-ignore` in the workflow, such as this README or the tests, do not deploy.
 If a deployment fails and the next push is skipped, run the workflow manually to publish the earlier change.
@@ -94,7 +114,8 @@ After adding or updating the custom domain secret, run **Deploy to Cloudflare Wo
 The hostname becomes public when Cloudflare provisions DNS and TLS.
 
 The workflow requires both microCMS secrets to prevent publishing the preview snapshot.
-To check packaging locally without publishing, run `npm run build` followed by `npx cf deploy dist --dry-run`.
+`npm run build` packages the Worker and assets in `.cloudflare/output/`.
+To check the package without publishing, run `npx cf deploy --prebuilt --dry-run`.
 
 ### Rebuild on microCMS changes
 
@@ -118,7 +139,9 @@ Before you open a pull request, run the checks that CI runs. They need no secret
 ```sh
 npm run check
 npm test
-npm run build
+CLOUDFLARE_CUSTOM_DOMAIN=portfolio.example.com npm run build
+npm run test:worker
+npx cf deploy --prebuilt --dry-run
 ```
 
 To check the pages in a real browser, follow [the verification guide](.claude/skills/verify-iamkazuno/SKILL.md).

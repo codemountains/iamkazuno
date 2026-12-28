@@ -46,6 +46,7 @@ const structuredData = Astro.site && (!page || page === 'About') && {
     {is404 ? <meta name="robots" content="noindex" /> : (
       <>
         {Astro.site && <link rel="canonical" href={pageUrl.href} />}
+        {Astro.site && <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json" />}
         {structuredData && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content={profile.handle} />
@@ -111,6 +112,12 @@ const structuredData = Astro.site && (!page || page === 'About') && {
         }
       });
     </script>
+    {import.meta.env.PROD && !is404 && (
+      <script>
+        import { registerPortfolioTools } from '../lib/webmcp';
+        void registerPortfolioTools();
+      </script>
+    )}
   </body>
 </html>
 

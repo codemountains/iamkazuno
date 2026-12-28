@@ -38,8 +38,8 @@ async function render(t, { about, works }) {
 }
 
 test('renders published content and projects, sanitizes rich text, and validates links', async t => {
-  const { about, works } = await render(t, {
-    about: Response.json({ bio: '<p>Hello <strong>there</strong></p><script>unsafe()</script>' }),
+  const { about, works, file } = await render(t, {
+    about: Response.json({ bio: '<p>Hello <strong>there</strong> &lt;script&gt;</p><script>unsafe()</script>' }),
     works: [
       { title: 'Snow', url: 'https://example.org/snow', icon: '🏔️',
         headline: '  Find your next powder day.  ',
@@ -60,12 +60,19 @@ test('renders published content and projects, sanitizes rich text, and validates
   assert.equal(works.match(/class="headline"/g)?.length, 2);
   assert.doesNotMatch(works, /No projects to show yet|Works pagination/);
   assert.doesNotMatch(about + works, /test-only-placeholder|unsafe\(\)|javascript:/);
+  const bio = await file('about/index.md');
+  const projects = await file('works/index.md');
+  assert.match(bio, /Hello \*\*there\*\* &lt;script>/);
+  assert.ok(projects.includes('## [Snow](https://example.org/snow)'));
+  assert.ok(projects.includes('[Docs](https://example.org/docs)'));
+  assert.doesNotMatch(bio + projects, /test-only-placeholder|unsafe\(\)|javascript:|data:image|<script|<svg/);
 });
 
 test('renders both pages when About is unpublished and Works is empty', async t => {
-  const { about, works } = await render(t, { about: Response.json({}, { status: 404 }), works: [] });
+  const { about, works, file } = await render(t, { about: Response.json({}, { status: 404 }), works: [] });
   assert.doesNotMatch(about, /class="rich-text"/);
   assert.match(works, /No projects to show yet\./);
+  assert.match(await file('works/index.md'), /No projects to show yet\./);
 });
 
 test('fails the build on permission errors instead of falling back to preview data', async t => {
@@ -95,20 +102,26 @@ test('paginates visible projects in CMS order and links adjacent pages', async t
 
   assert.match(second, /name="description" content="[^"]*Project 6[^"]*Page 2 of 3/);
   const origin = 'https://portfolio.example.com';
+  const markdown = await file('works/2/index.md');
+  assert.deepEqual(markdown.match(/Project [0-9]+/g), expected.slice(5, 10));
+  assert.ok(markdown.includes(`[Previous](${origin}/works/) 2 / 3 [Next](${origin}/works/3/)`));
   const paths = ['', 'about', 'works', 'works/2', 'works/3'];
   const urls = paths.map(path => origin + (path ? `/${path}/` : '/'));
   const sitemap = await file('sitemap.xml');
   const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), match => match[1]);
   assert.deepEqual(locations.sort(), urls.toSorted());
-  assert.ok((await file('robots.txt')).includes(`Sitemap: ${origin}/sitemap.xml`));
+  const robots = await file('robots.txt');
+  assert.match(robots, /^User-agent: \*\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: \/\n/);
+  assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
   for (const [i, path] of paths.entries()) {
     const html = await page(path);
     assert.ok(html.includes(`rel="canonical" href="${urls[i]}"`), path || '/');
     assert.ok(html.includes(`property="og:url" content="${urls[i]}"`));
+    assert.ok(html.includes('rel="ai-catalog" href="/.well-known/ai-catalog.json"'));
   }
   const missing = await file('404.html');
   assert.match(missing, /name="robots" content="noindex"/);
-  assert.doesNotMatch(missing, /rel="canonical"|application\/ld\+json/);
+  assert.doesNotMatch(missing, /rel="canonical"|application\/ld\+json|ai-catalog|get_profile/);
 });
 
 test('links the website author to the About profile', async t => {

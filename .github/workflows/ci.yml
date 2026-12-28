@@ -30,3 +30,5 @@ jobs:
         env:
           CLOUDFLARE_CUSTOM_DOMAIN: portfolio.example.com
         run: npm run build
+      - run: npm run test:worker
+      - run: npx cf deploy --prebuilt --dry-run
