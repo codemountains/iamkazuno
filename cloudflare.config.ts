@@ -14,7 +14,7 @@ export default defineConfig({
     env: { ASSETS: bindings.assets() },
     assets: {
       notFoundHandling: '404-page',
-      runWorkerFirst: ['/', '/about/', '/works/*'],
+      runWorkerFirst: ['/', '/about/', '/works/*', '/blog/*'],
     },
     ...(domain ? { domains: [domain] } : {}),
   },

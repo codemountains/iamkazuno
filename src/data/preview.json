@@ -17,5 +17,24 @@
       "description": "<p>An iOS app that lets you track your climbs across Japan’s 100 Famous Mountains on an interactive 3D diorama. Built from real terrain, the landscape gradually fills with color as you reach each summit, changing with the seasons along the way.</p>",
       "url": "https://peakarium.codemountains.dev/"
     }
+  ],
+  "blogs": [
+    {
+      "id": "why-powdercrawl",
+      "publishedAt": "2026-12-31T15:30:00.000Z",
+      "title": "「明日、どこに滑りに行こう？」を AI に相談したくて、Powdercrawl を作った",
+      "description": "全国の雪の情報を集める Powdercrawl の開発背景と、ChatGPT での活用例を紹介します。",
+      "content": [{ "fieldId": "external_blog", "url": "https://blog.powdercrawl.com/posts/why-powdercrawl/" }]
+    },
+    {
+      "id": "codemountains-blog",
+      "publishedAt": "2026-12-31T15:00:00.000Z",
+      "title": "個人ブログ「@codemountains」を開設してみた",
+      "description": "このサイトの技術スタックを紹介します。",
+      "content": [{
+        "fieldId": "blog_body",
+        "body": "<h2>ブログの実装について</h2><p>このサイトは Astro で静的な HTML と Markdown を生成し、Cloudflare Workers で配信しています。</p><p>ソースコードは <a href=\"https://github.com/codemountains/iamkazuno\">GitHub</a> で公開しています。</p>"
+      }]
+    }
   ]
 }

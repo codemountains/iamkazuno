@@ -6,9 +6,9 @@ export function webUrl(value?: string | null): string | undefined {
   if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
 }
 
-export function richText(value?: string | null): string {
-  if (!value) return '';
-  return sanitizeHtml(value, {
+export function richText(value?: string | null) {
+  if (!value) return;
+  const html = sanitizeHtml(value, {
     allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img', 'del'],
     allowedAttributes: {
       a: ['href', 'title', 'rel', { name: 'target', values: ['_blank'] }],
@@ -34,4 +34,6 @@ export function richText(value?: string | null): string {
     },
     exclusiveFilter: frame => frame.tag === 'img' && !frame.attribs.src,
   }).trim();
+  // An empty editor can still contain paragraphs and line breaks.
+  if (html.includes('<img ') || html.replace(/<[^>]*>/g, '').trim()) return { html };
 }

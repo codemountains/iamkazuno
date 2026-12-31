@@ -21,7 +21,9 @@ Request any portfolio page with \`Accept: text/markdown\` to read it as Markdown
 2. Read [About](${origin}/about/) for the author’s role, background and interests.
 3. Start at [Works](${origin}/works/) for projects. To find all matches, follow each
    Next link until there is none. Compare projects by purpose and audience.
-4. Cite the page for each finding. Use project links as published and say when
+4. Find recent articles on the [Blog](${origin}/blog/). Follow Next for older posts.
+   Some titles link to external publications.
+5. Cite the page for each finding. Use project links as published and say when
    the portfolio leaves a requested detail unspecified.
 `;
   const index = {

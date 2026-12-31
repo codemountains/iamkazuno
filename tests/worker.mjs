@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { readBuildOutput } from '@cloudflare/build-output-utils';
@@ -24,7 +25,13 @@ const request = (path, headers = {}, method = 'GET') =>
   worker.dispatchFetch(new URL(path, origin), { headers, method, redirect: 'manual' });
 
 test('negotiates only pages, preserves security headers and separates validators', async () => {
-  for (const path of ['/', '/about/', '/works/']) {
+  const paths = ['/', '/about/', '/works/', '/blog/'];
+  const blogDir = join(assetsDir, 'blog');
+  const blog = await readdir(blogDir, { withFileTypes: true });
+  const post = blog.find(entry => entry.isDirectory() && existsSync(join(blogDir, entry.name, 'index.html')));
+  if (post) paths.push(`/blog/${post.name}/`);
+  if (existsSync(join(blogDir, 'page/2/index.html'))) paths.push('/blog/page/2/');
+  for (const path of paths) {
     const html = await request(path);
     const md = await request(path, { Accept: 'text/markdown' });
     for (const response of [html, md]) {

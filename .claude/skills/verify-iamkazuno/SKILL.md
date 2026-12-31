@@ -1,11 +1,11 @@
 ---
 name: verify-iamkazuno
-description: Drive the iamkazuno portfolio site (Astro static HTML) in a real browser and capture proof that a change works. Use after changing pages, layout, styles, the theme toggle, navigation, Works pagination, the 404 page or microCMS rendering, or when asked to verify, check or screenshot the site.
+description: Drive the iamkazuno portfolio site (Astro static HTML) in a real browser and capture proof that a change works. Use after changing pages, layout, styles, the theme toggle, navigation, Works pagination, Blog posts, the 404 page or microCMS rendering, or when asked to verify, check or screenshot the site.
 ---
 
 # Verify iamkazuno
 
-The surface is a static website with five kinds of page: home, About, Works (paginated), 404 and the shared header. `scripts/verify.mjs` builds the site the way CI does, serves that build on a free local port, and drives it with [Playwright CLI](https://github.com/microsoft/playwright-cli).
+The static website has a shared header across the home page, About, paginated Works, the Blog index, individual posts and the 404 page. `scripts/verify.mjs` builds the site the way CI does, serves that build on a free local port, and drives it with [Playwright CLI](https://github.com/microsoft/playwright-cli).
 
 Run every command from the repository root. Set the helper path in each shell call:
 
@@ -27,8 +27,8 @@ The site is usable when the command prints `READY run=<id> scenario=<name> url=<
 
 | Scenario | Content |
 | --- | --- |
-| `pages` | `fixtures/pages.json`: 11 visible projects on 3 pages, with missing fields and unsafe input |
-| `empty` | `fixtures/empty.json`: no published About bio and no projects |
+| `pages` | `fixtures/pages.json` includes 11 visible projects on 3 pages, 6 visible posts on 2 pages, missing fields and unsafe input |
+| `empty` | `fixtures/empty.json` has no published bio, projects or posts |
 | `preview` | `src/data/preview.json`, the snapshot the site uses without microCMS credentials |
 
 The build never uses the credentials in `.env`. The helper answers microCMS requests from the fixture and fails the build on any other request. It is a production build, so it does not pick up edits. After a source change, stop and launch again.

@@ -15,5 +15,69 @@
     { "title": "Project 9" },
     { "title": "Project 10" },
     { "title": "Project 11" }
+  ],
+  "blogs": [
+    {
+      "id": "snow-map",
+      "publishedAt": "2026-01-18T02:00:00.000Z",
+      "title": "降雪量を地図に重ねてみた",
+      "description": "雪の降り方をひと目で比べられるように、地図の配色と凡例を調整しました。",
+      "content": [{ "fieldId": "external_blog", "url": "https://example.org/snow-map" }]
+    },
+    {
+      "id": "trail-notes",
+      "publishedAt": "2026-05-23T06:00:00.000Z",
+      "title": "山行メモに区間ごとの時間を残す",
+      "description": "次に同じ道を歩くときのために、休憩地点ごとに写真の撮影時刻を見返してみました。",
+      "content": [{
+        "fieldId": "blog_body",
+        "body": "<p>新緑の尾根を歩いた日は、展望台から先が思いのほか長く感じました。帰宅後、写真を時刻順に並べて、どこで時間を使ったのか調べました。</p><h2>写真からたどる行程</h2><table><thead><tr><th>区間</th><th>所要時間</th></tr></thead><tbody><tr><td>登山口から展望台</td><td>45分</td></tr><tr><td>展望台から山頂</td><td>1時間10分</td></tr></tbody></table><p>展望台から山頂までは、花の写真を撮るために何度も立ち止まっていました。次の山行では、撮影に使った時間もメモしておこうと思います。</p>"
+      }]
+    },
+    {
+      "id": "snow-log",
+      "publishedAt": "2025-12-20T07:00:00.000Z",
+      "title": "初滑りの記録を振り返る",
+      "description": "昨シーズンの滑走ログを開いて、雪質と滑った時間帯を比べてみました。",
+      "content": [{ "fieldId": "external_blog", "url": "https://example.org/snow-log" }]
+    },
+    {
+      "id": "mountain-search",
+      "publishedAt": "2025-11-03T02:00:00.000Z",
+      "title": "同じ名前の山を探す",
+      "description": "山名の検索結果に都道府県と標高を添えて、目的の山を見つけやすくしました。",
+      "content": [{ "fieldId": "external_blog", "url": "https://example.org/mountain-search" }]
+    },
+    {
+      "id": "ridge-colors",
+      "publishedAt": "2025-10-15T03:00:00.000Z",
+      "title": "紅葉の稜線から色を拾う",
+      "description": "秋の山で撮った写真をもとに、地形図に使う配色を考えました。",
+      "content": [{ "fieldId": "external_blog", "url": "https://example.org/ridge-colors" }]
+    },
+    {
+      "id": "hut-sketch",
+      "publishedAt": "2025-08-10T03:00:00.000Z",
+      "title": "山小屋で描いた帰り道の地図",
+      "description": "夕食を待つ間に、歩いてきた道を手帳に描いてみました。",
+      "content": [{
+        "fieldId": "blog_body",
+        "body": "<p>沢の音が聞こえた曲がり角、大きなブナの木、最後の木段。思い出した順に書き込むと、地図には載っていない目印がいくつも並びました。</p>"
+      }]
+    },
+    {
+      "id": "invalid-link",
+      "publishedAt": "2026-05-24T06:00:00.000Z",
+      "title": "無効なリンク",
+      "description": "外部記事のリンクが不正な場合の確認用です。",
+      "content": [{ "fieldId": "external_blog", "url": "javascript:document.title='unsafe'" }]
+    },
+    {
+      "id": "empty-body",
+      "publishedAt": "2026-05-25T06:00:00.000Z",
+      "title": "空の本文",
+      "description": "本文が空の場合の確認用です。",
+      "content": [{ "fieldId": "blog_body", "body": " " }]
+    }
   ]
 }

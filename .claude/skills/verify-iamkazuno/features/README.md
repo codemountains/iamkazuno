@@ -30,5 +30,6 @@ Each file has an H1, one paragraph on the visible behavior, and four H2 sections
 - [Navigation](./navigation.md) covers the home page, main menu, skip link, social links and the narrow layout.
 - [About](./about.md) covers the profile and the bio, with and without published content.
 - [Works](./works.md) covers project entries, pagination and the empty state.
+- [Blog](./blog.md) covers post order, pagination, local articles, external links and the empty state.
 - [Theme](./theme.md) covers the dark default, the toggle and persistence.
 - [Page not found](./not-found.md) covers unknown URLs and the way back.

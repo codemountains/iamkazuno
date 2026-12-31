@@ -1,0 +1,207 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import EmptyList from '../../components/EmptyList.astro';
+import Pagination from '../../components/Pagination.astro';
+import RichText from '../../components/RichText.astro';
+import Site from '../../layouts/Site.astro';
+import { richText, webUrl } from '../../lib/content';
+import { getBlogs } from '../../lib/microcms';
+import { profile } from '../../lib/profile';
+
+// Build the index and local articles from the same set of published posts.
+export async function getStaticPaths() {
+  const pageSize = 5;
+  // Keep numeric article IDs distinct from page numbers.
+  const listPath = (n: number) => n === 1 ? undefined : `page/${n}`;
+  const listUrl = (n: number) => n === 1 ? '/blog/' : `/blog/${listPath(n)}/`;
+  const posts = [];
+  const details = [];
+  for (const { id, title, description, publishedAt, content } of await getBlogs()) {
+    const entry = content?.[0];
+    const body = entry?.fieldId === 'blog_body' ? richText(entry.body) : undefined;
+    const external = entry?.fieldId === 'external_blog' ? webUrl(entry.url) : undefined;
+    if (!title?.trim() || (!body && !external)) continue;
+
+    const post = { title: title.trim(), description: description?.trim(), publishedAt };
+    posts.push({
+      ...post,
+      href: external ?? `/blog/${id}/`,
+      host: external && new URL(external).hostname,
+    });
+    if (body) {
+      const back = listUrl(Math.ceil(posts.length / pageSize));
+      details.push({ params: { path: id }, props: { article: { ...post, body, back } } });
+    }
+  }
+
+  const pages = [];
+  const lastPage = Math.max(1, Math.ceil(posts.length / pageSize));
+  for (let currentPage = 1; currentPage <= lastPage; currentPage++) {
+    const data = posts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+    const url = {
+      prev: currentPage > 1 ? listUrl(currentPage - 1) : undefined,
+      next: currentPage < lastPage ? listUrl(currentPage + 1) : undefined,
+    };
+    pages.push({
+      params: { path: listPath(currentPage) },
+      props: { page: { data, currentPage, lastPage, url } },
+    });
+  }
+  return [...pages, ...details];
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { article, page } = Astro.props;
+const date = new Intl.DateTimeFormat('ja-JP', {
+  year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Tokyo',
+});
+const pagination = page && page.lastPage > 1 ? ` Page ${page.currentPage} of ${page.lastPage}.` : '';
+const description = article?.description || `Blog posts by ${profile.name} (${profile.handle}).${pagination}`;
+---
+
+<Site page="Blog" pageNumber={page?.currentPage} article={article} description={description}>
+  {page ? (
+    <section class="page-panel">
+      <h1>Blog</h1>
+      {page.data.length === 0 ? (
+        <EmptyList>No posts to show yet.</EmptyList>
+      ) : (
+        <ul lang="ja">
+          {page.data.map(({ publishedAt, title, description, href, host }) => (
+            <li>
+              <div class="meta">
+                <time datetime={publishedAt}>{date.format(new Date(publishedAt))}</time>{' '}
+                {host && <span>{host} <ArrowUpRight size="1em" aria-hidden="true" /></span>}
+              </div>
+              <h2>
+                <a href={href} target={host ? '_blank' : undefined} rel={host ? 'noopener noreferrer' : undefined}>
+                  {title}
+                </a>
+              </h2>
+              <p>{description}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Pagination label="Blog pagination" {...page} />
+    </section>
+  ) : (
+    <article class="page-panel" lang="ja">
+      <time datetime={article.publishedAt}>{date.format(new Date(article.publishedAt))}</time>
+      <h1>{article.title}</h1>
+      <RichText value={article.body} />
+      <a class="back" href={article.back} lang="en"><ArrowLeft size="1em" aria-hidden="true" /> Back to Blog</a>
+    </article>
+  )}
+</Site>
+
+<style>
+  section h1 {
+    text-align: center;
+    font-size: clamp(3.125rem, 8vw, 3.5rem);
+    line-height: 1.2;
+    color: var(--subtle);
+  }
+
+  ul {
+    margin-top: 2rem;
+  }
+
+  li {
+    border-top: 1px solid var(--line);
+    padding-top: 2rem;
+  }
+
+  li + li {
+    margin-top: 2rem;
+  }
+
+  .meta, .meta span, .back {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+
+  .meta {
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    color: var(--accent);
+    font-size: 0.9375rem;
+  }
+
+  time {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h2, article h1 {
+    margin-block: 0.5rem 0.75rem;
+    line-height: 1.55;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: clamp(1.125rem, 4vw, 1.375rem);
+  }
+
+  h2 a, .back {
+    text-decoration: underline var(--line);
+    text-underline-offset: 0.3em;
+  }
+
+  a:is(:hover, :focus-visible) {
+    text-decoration-color: var(--accent);
+  }
+
+  p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--subtle);
+  }
+
+  article h1 {
+    font-size: clamp(1.375rem, 5vw, 2rem);
+  }
+
+  article :global(.rich-text) {
+    margin-block: 1.75rem;
+    padding-block: 1.75rem;
+    border-block: 1px solid var(--line);
+    font-size: clamp(1rem, 2vw, 1.125rem);
+  }
+
+  article :global(.rich-text :is(h2, h3, h4)) {
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  article :global(.rich-text h2) {
+    font-size: 1.3em;
+  }
+
+  article :global(.rich-text > * + :is(h2, h3, h4)) {
+    margin-top: 2em;
+  }
+
+  article :global(.rich-text table) {
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+
+  article :global(.rich-text th) {
+    background: var(--line);
+    color: var(--text);
+    text-align: start;
+  }
+
+  .back {
+    width: fit-content;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+</style>
