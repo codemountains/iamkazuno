@@ -13,7 +13,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource-variable/nunito": "^6.0.1",
     "@fontsource/dm-mono": "^5.3.1",
     "@lobehub/fluent-emoji-3d": "1.1.0",
     "@lucide/astro": "^1.96.0",
