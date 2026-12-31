@@ -1,6 +1,7 @@
 {
   "about": {
-    "bio": "<p>I&apos;m a software engineer who loves hiking and skiing. I develop <a href=\"https://github.com/codemountains/mountix\">mountix</a>, an API for finding mountains in Japan by name or prefecture, and <a href=\"https://github.com/codemountains/powdercrawl\">Powdercrawl</a>, a service that helps skiers and snowboarders check snow conditions across Japan.</p>"
+    "bio": "<p>I&apos;m a software engineer who loves hiking and skiing. I develop <a href=\"https://github.com/codemountains/mountix\">mountix</a>, an API for finding mountains in Japan by name or prefecture, and <a href=\"https://github.com/codemountains/powdercrawl\">Powdercrawl</a>, a service that helps skiers and snowboarders check snow conditions across Japan.</p>",
+    "bio_ja": "<p>登山とスキーが好きなソフトウェアエンジニアです。日本の山を名前や都道府県で検索できるAPI「<a href=\"https://github.com/codemountains/mountix\">mountix</a>」を開発しています。スキーヤーやスノーボーダー向けに、全国各地の雪の状況をチェックできるサービス「<a href=\"https://github.com/codemountains/powdercrawl\">Powdercrawl</a>」も開発しています。</p>"
   },
   "works": [
     {

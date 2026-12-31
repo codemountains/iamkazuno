@@ -3,12 +3,13 @@ import type { richText } from '../lib/content';
 
 interface Props {
   value: ReturnType<typeof richText>;
+  lang?: string;
 }
 
-const html = Astro.props.value?.html;
+const { value, lang } = Astro.props;
 ---
 
-{html && <div class="rich-text" set:html={html} />}
+{value && <div class="rich-text" lang={lang} set:html={value.html} />}
 
 <style>
   .rich-text {

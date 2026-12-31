@@ -43,7 +43,10 @@ async function render(t, { about, works, blogs = [] }) {
 
 test('renders published content and projects, sanitizes rich text, and validates links', async t => {
   const { about, works, file } = await render(t, {
-    about: Response.json({ bio: '<p>Hello <strong>there</strong> &lt;script&gt;</p><script>unsafe()</script>' }),
+    about: Response.json({
+      bio: '<p>Hello <strong>there</strong> &lt;script&gt;</p><script>unsafe()</script>',
+      bio_ja: '<p>登山とスキーが好きです。</p><script>unsafe()</script>',
+    }),
     works: [
       { title: 'Snow', url: 'https://example.org/snow', icon: '🏔️',
         headline: '  Find your next powder day.  ',
@@ -54,6 +57,11 @@ test('renders published content and projects, sanitizes rich text, and validates
     ],
   });
   assert.match(about, /Hello <strong>there<\/strong>/);
+  const bios = domino.createDocument(about).querySelectorAll('article .rich-text');
+  assert.equal(bios.length, 2);
+  assert.match(bios[0].textContent, /Hello there/);
+  assert.equal(bios[1].getAttribute('lang'), 'ja');
+  assert.equal(bios[1].textContent, '登山とスキーが好きです。');
   assert.match(works, /src="data:image\/webp;base64,UklGR/);
   assert.match(works, /lucide-box/);
   assert.match(works, /href="https:\/\/example.org\/snow".*?>Snow<\/a>/);
@@ -66,10 +74,20 @@ test('renders published content and projects, sanitizes rich text, and validates
   assert.doesNotMatch(about + works, /test-only-placeholder|unsafe\(\)|javascript:/);
   const bio = await file('about/index.md');
   const projects = await file('works/index.md');
-  assert.match(bio, /Hello \*\*there\*\* &lt;script>/);
+  assert.match(bio, /Hello \*\*there\*\* &lt;script>\s+登山とスキーが好きです。/);
   assert.ok(projects.includes('## [Snow](https://example.org/snow)'));
   assert.ok(projects.includes('[Docs](https://example.org/docs)'));
   assert.doesNotMatch(bio + projects, /test-only-placeholder|unsafe\(\)|javascript:|data:image|<script|<svg/);
+});
+
+test('omits the Japanese bio when its editor is empty', async t => {
+  const { about } = await render(t, {
+    about: Response.json({ bio: '<p>Hello</p>', bio_ja: '<p><br></p>' }),
+    works: [],
+  });
+  const bios = domino.createDocument(about).querySelectorAll('article .rich-text');
+  assert.equal(bios.length, 1);
+  assert.equal(bios[0].textContent, 'Hello');
 });
 
 test('links external posts directly and generates sanitized pages only for local posts', async t => {

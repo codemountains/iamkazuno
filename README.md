@@ -47,9 +47,11 @@ Edit and publish the About bio, Works entries and Blog posts in microCMS. Works 
 
 | Page | Endpoint | API type | Fields |
 | --- | --- | --- | --- |
-| About | `about` | Object | `bio` (rich text) |
+| About | `about` | Object | `bio` (rich text), `bio_ja` (rich text) |
 | Works | `works` | List | `icon` (text), `title` (text), `headline` (text), `description` (rich text), `url` (text) |
 | Blog | `blogs` | List | `title` (text), `description` (text area), `content` (repeater, one item) |
+
+About displays the Japanese bio (`bio_ja`) below the English bio (`bio`). Empty bios are hidden.
 
 Blog lists five published posts per page, newest first, starting at `/blog/` and continuing at `/blog/page/2/`. Dates use Japan time.
 Enter a title and summary, then choose one custom field in `content`.
