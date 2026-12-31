@@ -8,7 +8,7 @@ import { richText } from '../lib/content';
 import { getAbout } from '../lib/microcms';
 import { profile } from '../lib/profile';
 
-const { bio } = await getAbout();
+const { bio, bio_ja } = await getAbout();
 ---
 
 <Site page="About" description={profile.aboutDescription}>
@@ -17,6 +17,7 @@ const { bio } = await getAbout();
     <h1>{profile.name}</h1>
     <p><ProfileRole /></p>
     <RichText value={richText(bio)} />
+    <RichText value={richText(bio_ja)} lang="ja" />
     <SocialLinks />
   </article>
 </Site>

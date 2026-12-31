@@ -2,7 +2,10 @@ import { getSecret } from 'astro:env/server';
 import { createClient, isMicroCMSRequestError } from 'microcms-js-sdk';
 import preview from '../data/preview.json';
 
-type About = { bio?: string | null };
+type About = {
+  bio?: string | null;
+  bio_ja?: string | null;
+};
 
 type Work = {
   icon?: string | null;
