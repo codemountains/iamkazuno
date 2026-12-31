@@ -4,7 +4,7 @@ Visitors land on the home page, move between pages with the main menu, return th
 
 ## Sub-features
 
-- `nav-menu` opens About and Works from the header and marks the current page.
+- `nav-menu` opens About, Works and Blog from the header and marks the current page.
 - `nav-home` returns to the home page from every other page.
 - `nav-skip` moves keyboard focus past the header.
 - `nav-social` opens GitHub, X and Instagram in a new tab.
@@ -13,7 +13,7 @@ Visitors land on the home page, move between pages with the main menu, return th
 ## How to get to it (user POV)
 
 - Open `/`.
-- Choose `About` or `Works` in the header of any page.
+- Choose `About`, `Works` or `Blog` in the header of any page.
 - Choose `@codemountains` in the header of any page except home.
 - Press `Tab` on a freshly loaded page to reach `Skip to main content`.
 - Choose a social icon on the home page or on About.
@@ -29,6 +29,7 @@ Preconditions:
 - **About.** Choose `About`. Run `$V browser click "getByRole('link', { name: 'About' })"`. The title is `About | @codemountains`.
 - **Current page.** Run `$V browser eval "document.querySelector('header [aria-current=page]').textContent.trim()"`. The result is `About`.
 - **Works.** Choose `Works`. Run `$V browser click "getByRole('link', { name: 'Works', exact: true })"`. The title is `Works | @codemountains`.
+- **Blog.** Run `$V browser click "getByRole('link', { name: 'Blog', exact: true })"`. The path is `/blog/` and the main heading is `Blog`.
 - **Home link.** Choose `@codemountains`. Run `$V browser click "getByRole('link', { name: '@codemountains' })"`. The title is `@codemountains` and the path is `/`.
 - **Stub the social sites.** Run `$V browser route "https://github.com/**" --body stub`, `$V browser route "https://x.com/**" --body stub` and `$V browser route "https://www.instagram.com/**" --body stub`.
 - **Social links.** Choose each icon. Run `$V browser click "getByRole('link', { name: 'GitHub' })"`, `$V browser click "getByRole('link', { name: 'X', exact: true })"`, `$V browser click "getByRole('link', { name: 'Instagram' })"` and `$V browser tab-list`. Tab 0 is still the home page. The other tabs are `https://github.com/codemountains`, `https://x.com/codemountains` and `https://www.instagram.com/drop_in_com/`.

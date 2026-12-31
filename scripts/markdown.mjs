@@ -7,9 +7,24 @@ const converter = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fe
 // Keep literal markup from CMS text escaped when converting it back from the DOM.
 const escape = converter.escape.bind(converter);
 converter.escape = text => escape(text).replaceAll('<', '&lt;');
-converter.addRule('projects', {
+converter.addRule('listing', {
   filter: node => node.matches('section.page-panel > ul > li'),
   replacement: content => `\n\n${content.trim()}\n\n`,
+});
+// microCMS puts the header row in tbody and wraps cell contents in paragraphs.
+converter.addRule('table', {
+  filter: 'table',
+  replacement(content, table) {
+    const rows = Array.from(table.querySelectorAll('tr'));
+    if (!rows[0]?.querySelector('th')) return `\n\n${content.trim()}\n\n`;
+    const lines = rows.map(row => {
+      const cells = Array.from(row.children, cell =>
+        converter.turndown(cell).replaceAll('|', '\\|').replace(/\n+/g, ' '));
+      return `| ${cells.join(' | ')} |`;
+    });
+    lines.splice(1, 0, '|' + ' --- |'.repeat(rows[0].children.length));
+    return `\n\n${lines.join('\n')}\n\n`;
+  },
 });
 
 // Convert the final, sanitized page so links and pagination match the HTML exactly.

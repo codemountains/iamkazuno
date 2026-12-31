@@ -12,6 +12,17 @@ type Work = {
   url?: string | null;
 };
 
+type Blog = {
+  id: string;
+  publishedAt: string;
+  title: string;
+  description: string;
+  content: (
+    | { fieldId: 'blog_body'; body?: string | null }
+    | { fieldId: 'external_blog'; url?: string | null }
+  )[];
+};
+
 function createCMSClient() {
   const serviceDomain = getSecret('MICROCMS_SERVICE_DOMAIN')?.trim();
   const apiKey = getSecret('MICROCMS_API_KEY')?.trim();
@@ -44,4 +55,9 @@ export async function getAbout(): Promise<About> {
 export async function getWorks(): Promise<Work[]> {
   if (!client) return preview.works;
   return client.getAllContents<Work>({ endpoint: 'works' });
+}
+
+export async function getBlogs(): Promise<Blog[]> {
+  if (!client) return preview.blogs as Blog[];
+  return client.getAllContents<Blog>({ endpoint: 'blogs', queries: { orders: '-publishedAt' } });
 }

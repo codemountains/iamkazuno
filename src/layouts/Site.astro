@@ -4,26 +4,28 @@ import Moon from '@lucide/astro/icons/moon';
 import Sun from '@lucide/astro/icons/sun';
 import { profile } from '../lib/profile';
 
-const menu = ['About', 'Works'] as const;
+const menu = ['About', 'Works', 'Blog'] as const;
 
 interface Props {
   page?: (typeof menu)[number] | '404 – Page not found';
   pageNumber?: number;
   description: string;
+  article?: { title: string; publishedAt: string };
 }
 
-const { page, pageNumber = 1, description } = Astro.props;
+const { page, pageNumber = 1, description, article } = Astro.props;
 const suffix = pageNumber > 1 ? ` – Page ${pageNumber}` : '';
 const is404 = page === '404 – Page not found';
-const title = page ? `${page}${suffix} | ${profile.handle}` : profile.handle;
+const title = page ? `${article?.title ?? page}${suffix} | ${profile.handle}` : profile.handle;
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const imageUrl = new URL('/og.png', pageUrl);
-const structuredData = Astro.site && (!page || page === 'About') && {
+const structuredData = Astro.site && (!page || page === 'About' || article) && {
   '@context': 'https://schema.org',
-  '@type': page ? 'ProfilePage' : 'WebSite',
+  '@type': article ? 'BlogPosting' : page ? 'ProfilePage' : 'WebSite',
   url: pageUrl.href,
   name: title,
-  [page ? 'mainEntity' : 'author']: {
+  ...(article && { headline: article.title, description, datePublished: article.publishedAt }),
+  [page === 'About' ? 'mainEntity' : 'author']: {
     '@type': 'Person',
     '@id': new URL('/about/#person', Astro.site).href,
     name: profile.name,
@@ -48,7 +50,8 @@ const structuredData = Astro.site && (!page || page === 'About') && {
         {Astro.site && <link rel="canonical" href={pageUrl.href} />}
         {Astro.site && <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json" />}
         {structuredData && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />}
-        <meta property="og:type" content="website" />
+        <meta property="og:type" content={article ? 'article' : 'website'} />
+        {article && <meta property="article:published_time" content={article.publishedAt} />}
         <meta property="og:site_name" content={profile.handle} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
@@ -83,7 +86,7 @@ const structuredData = Astro.site && (!page || page === 'About') && {
       {page && <a class="home-link" href="/">{profile.handle}</a>}
       <nav aria-label="Main menu">
         {menu.map((item) => (
-          <a href={`/${item.toLowerCase()}/`} aria-current={item === page ? 'page' : undefined}>
+          <a href={`/${item.toLowerCase()}/`} aria-current={item === page ? (article ? 'location' : 'page') : undefined}>
             {item}
           </a>
         ))}

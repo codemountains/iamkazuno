@@ -4,6 +4,7 @@ import Portrait from '../components/Portrait.astro';
 import ProfileRole from '../components/ProfileRole.astro';
 import RichText from '../components/RichText.astro';
 import SocialLinks from '../components/SocialLinks.astro';
+import { richText } from '../lib/content';
 import { getAbout } from '../lib/microcms';
 import { profile } from '../lib/profile';
 
@@ -15,7 +16,7 @@ const { bio } = await getAbout();
     <Portrait />
     <h1>{profile.name}</h1>
     <p><ProfileRole /></p>
-    <RichText value={bio} />
+    <RichText value={richText(bio)} />
     <SocialLinks />
   </article>
 </Site>

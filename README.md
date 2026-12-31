@@ -23,7 +23,7 @@ To reuse this site, fork the repository and replace the parts that describe @cod
 
 1. Edit your name, handle, role, descriptions, and social links in `src/lib/profile.ts`. To add or remove a social network, also edit `src/components/SocialLinks.astro`.
 2. Replace the images in `public/`: `codemountains.jpg` (460 × 460 profile photo), `og.png` (1200 × 630 share image), and `favicon.png` (96 × 96).
-3. Replace the bio and projects in `src/data/preview.json`, or [configure microCMS](#configure-microcms).
+3. Replace the bio, projects and posts in `src/data/preview.json`, or [configure microCMS](#configure-microcms).
 4. Change the Worker `name` in `cloudflare.config.ts` before you [deploy](#deploy-to-cloudflare-workers).
 
 ## Configure microCMS
@@ -33,7 +33,7 @@ For local development, run `cp -n .env.example .env` and set these variables in 
 | Environment variable | Value |
 | --- | --- |
 | `MICROCMS_SERVICE_DOMAIN` | The subdomain only. For `example.microcms.io`, use `example`. |
-| `MICROCMS_API_KEY` | An API key with GET access to both `about` and `works`. |
+| `MICROCMS_API_KEY` | An API key with GET access to `about`, `works` and `blogs`. |
 
 Astro uses the API key only on the server. Git ignores `.env`.
 Restart the development server after changing environment variables.
@@ -43,12 +43,21 @@ If you set only one variable, or if authentication or a network request fails, t
 
 ## Update and publish content
 
-Edit and publish the About bio and Works entries in microCMS. The site fetches all published projects in the order shown in the microCMS dashboard. Works displays five projects per page, starting at `/works/` and continuing at `/works/2/`.
+Edit and publish the About bio, Works entries and Blog posts in microCMS. Works displays five projects per page in dashboard order, starting at `/works/` and continuing at `/works/2/`.
 
 | Page | Endpoint | API type | Fields |
 | --- | --- | --- | --- |
 | About | `about` | Object | `bio` (rich text) |
 | Works | `works` | List | `icon` (text), `title` (text), `headline` (text), `description` (rich text), `url` (text) |
+| Blog | `blogs` | List | `title` (text), `description` (text area), `content` (repeater, one item) |
+
+Blog lists five published posts per page, newest first, starting at `/blog/` and continuing at `/blog/page/2/`. Dates use Japan time.
+Enter a title and summary, then choose one custom field in `content`.
+
+- For a local article, add rich text to `blog_body.body`. The content ID determines the URL at `/blog/{id}/`.
+- For an external article, enter an absolute HTTP or HTTPS URL in `external_blog.url`. The title opens the original post in a new tab.
+
+Entries with an empty body or an invalid external URL are skipped.
 
 For each project on the Works page, use the following fields to control how it appears.
 
@@ -56,21 +65,21 @@ For each project on the Works page, use the following fields to control how it a
 - Leave `url` blank to display the title as plain text.
 - Add a `headline` to display it between the title and the description.
 
-The site sanitizes rich text on both pages before rendering it, removing scripts, iframes, and other disallowed elements.
+The site sanitizes rich text before rendering it, removing scripts, iframes, and other disallowed elements.
 
 During development, reload the page to fetch the latest published content.
 For production, [configure the microCMS webhooks](#rebuild-on-microcms-changes) to rebuild automatically.
 To review the build locally, run `npm run build` followed by `npm run preview`.
 
 The deployment workflow sets `CLOUDFLARE_CUSTOM_DOMAIN` at build time for absolute share URLs,
-canonical links, and structured data on the home and About pages.
+canonical links, and structured data on the home page, About page and local articles.
 With this setting, Astro also generates `sitemap.xml` and links it from `robots.txt`.
-The sitemap includes all Works pages and excludes the 404 page.
+The sitemap includes all Works and Blog pages, including local articles. It excludes the 404 page.
 To preview these URLs locally, run `CLOUDFLARE_CUSTOM_DOMAIN=example.com npm run build`.
 
 ## Agent access
 
-The Worker serves HTML by default. Request the home page, About or any Works page with
+The Worker serves HTML by default. Request the home page, About, Works, Blog or an article with
 `Accept: text/markdown` to get the Markdown version. Both responses include `Vary: Accept`.
 Astro converts the sanitized pages at build time, so reading Markdown never calls microCMS.
 The [Worker configuration](cloudflare.config.ts) lists the paths that run the Worker first.
@@ -122,12 +131,12 @@ To check the package without publishing, run `npx cf deploy --prebuilt --dry-run
 Once the workflow is on `main`, configure the [GitHub Actions integration](https://help.microcms.io/ja/knowledge/webhook-github-actions-settings).
 
 1. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) with your repository’s owner as the resource owner, access only to your repository, and **Contents → Read and write**.
-2. For **each** API (`about` and `works`), open **API settings → Webhook → Add → GitHub Actions** in microCMS.
+2. For **each** API (`about`, `works` and `blogs`), open **API settings → Webhook → Add → GitHub Actions** in microCMS.
 3. Enter the token, your repository’s owner and name, and the trigger event name `microcms_build`.
-4. Enable publishing and updates (including Works reordering), unpublishing, and deletion of published content. Leave draft events off. Save both webhooks.
+4. Enable publishing and updates (including Works reordering), unpublishing, and deletion of published content. Leave draft events off. Save each webhook.
 5. After publishing a change, verify the run of **Deploy to Cloudflare Workers** in the **Actions** tab.
 
-Replace the token in both webhooks before it expires. To rebuild manually, select **Run workflow** on `main`.
+Replace the token in all webhooks before it expires. To rebuild manually, select **Run workflow** on `main`.
 
 ## Contribute
 

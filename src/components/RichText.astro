@@ -1,11 +1,11 @@
 ---
-import { richText } from '../lib/content';
+import type { richText } from '../lib/content';
 
 interface Props {
-  value?: string | null;
+  value: ReturnType<typeof richText>;
 }
 
-const html = richText(Astro.props.value);
+const html = Astro.props.value?.html;
 ---
 
 {html && <div class="rich-text" set:html={html} />}

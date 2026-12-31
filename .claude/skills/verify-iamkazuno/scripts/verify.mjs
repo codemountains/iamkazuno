@@ -75,12 +75,22 @@ function mockMicroCMS(content) {
     if (url.pathname === '/api/v1/about') {
       return content.about ? Response.json(content.about) : Response.json({}, { status: 404 });
     }
-    if (url.pathname !== '/api/v1/works') return Response.json({}, { status: 404 });
+    let items;
+    if (url.pathname === '/api/v1/works') {
+      items = content.works;
+    } else if (url.pathname === '/api/v1/blogs') {
+      items = content.blogs;
+      if (url.searchParams.get('orders') === '-publishedAt') {
+        items = items.toSorted((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+      }
+    } else {
+      return Response.json({}, { status: 404 });
+    }
     const limit = Number(url.searchParams.get('limit') ?? 10);
     const offset = Number(url.searchParams.get('offset') ?? 0);
     return Response.json({
-      contents: content.works.slice(offset, offset + limit),
-      totalCount: content.works.length,
+      contents: items.slice(offset, offset + limit),
+      totalCount: items.length,
       limit,
       offset,
     });
@@ -159,7 +169,12 @@ async function inspect(run) {
   if (!ownsServer(run)) problems.push(`pid ${run.pid} is not this run's preview server`);
   if (run.source !== fingerprint()) problems.push('the source changed after launch, so the build is stale. Stop and launch again');
   // Follow every generated asset the pages and stylesheets refer to. A page without its CSS still returns 200.
-  const paths = new Set(['/', '/about/', '/works/', '/404.html']);
+  const paths = new Set(['/', '/about/', '/works/', '/blog/', '/404.html']);
+  if (run.scenario === 'pages') {
+    paths.add('/blog/trail-notes/');
+    paths.add('/blog/page/2/');
+    paths.add('/blog/hut-sketch/');
+  }
   for (const path of paths) {
     try {
       const response = await realFetch(run.url + path);
